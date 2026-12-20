@@ -29,11 +29,17 @@ export interface InitiatePaymentParams {
   itemType: "poster" | "video";
   itemTitle?: string;
   invitationId?: string;
+  templateSlug?: string;
   userEmail?: string;
   userName?: string;
   userContact?: string;
   preferredMethod?: "upi" | "card";
-  onSuccess: (result: { orderId: string; paymentId: string; itemType: string }) => void;
+  onSuccess: (result: {
+    orderId: string;
+    paymentId: string;
+    itemType: string;
+    renderToken?: string;
+  }) => void;
   onError?: (errorMessage: string) => void;
   onDismiss?: () => void;
 }
@@ -43,6 +49,7 @@ export async function initiateRazorpayPayment(params: InitiatePaymentParams): Pr
     itemType,
     itemTitle,
     invitationId,
+    templateSlug,
     userEmail = "",
     userName = "",
     userContact = "",
@@ -57,7 +64,7 @@ export async function initiateRazorpayPayment(params: InitiatePaymentParams): Pr
     const orderRes = await fetch("/api/payment/create-order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ itemType, itemTitle, invitationId }),
+      body: JSON.stringify({ itemType, itemTitle, invitationId, templateSlug }),
     });
 
     const orderData = await orderRes.json();
@@ -101,6 +108,7 @@ export async function initiateRazorpayPayment(params: InitiatePaymentParams): Pr
             body: JSON.stringify({
               ...response,
               itemType,
+              templateSlug,
             }),
           });
 
@@ -111,6 +119,7 @@ export async function initiateRazorpayPayment(params: InitiatePaymentParams): Pr
               orderId: response.razorpay_order_id,
               paymentId: response.razorpay_payment_id,
               itemType,
+              renderToken: verifyData.renderToken,
             });
           } else {
             throw new Error(verifyData.error || "Payment verification failed");

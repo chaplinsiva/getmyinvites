@@ -5,15 +5,33 @@ import { createClient } from "@/utils/supabase/server";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { itemType, itemTitle = "Wedding Invitation", invitationId } = body;
+    const { itemType, itemTitle = "Wedding Invitation", invitationId, templateSlug } = body;
 
     // Define pricing in paise (1 INR = 100 paise)
     let amountInPaise: number;
     let description: string;
 
     if (itemType === "video") {
-      amountInPaise = 99 * 100; // ₹99
-      description = "GetMyInvites - 1080p Animated Video Render";
+      let templatePriceInr = 99;
+      if (templateSlug) {
+        try {
+          const supabase = await createClient();
+          const { data: tpl } = await supabase
+            .from("templates")
+            .select("price, name")
+            .eq("slug", templateSlug)
+            .maybeSingle();
+          if (tpl && Number(tpl.price) > 0) {
+            templatePriceInr = Number(tpl.price);
+          }
+          description = `GetMyInvites - ${tpl?.name || itemTitle} (1080p HD Video Export)`;
+        } catch {
+          description = "GetMyInvites - 1080p Animated Video Render";
+        }
+      } else {
+        description = "GetMyInvites - 1080p Animated Video Render";
+      }
+      amountInPaise = Math.round(templatePriceInr * 100);
     } else {
       amountInPaise = 49 * 100; // ₹49
       description = "GetMyInvites - Ultra HD Watermark-Free Poster";
@@ -65,6 +83,7 @@ export async function POST(request: Request) {
         status: "created",
         item_type: itemType,
         item_title: description,
+        template_slug: templateSlug || null,
         metadata: {
           notes: options.notes,
         },

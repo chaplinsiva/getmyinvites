@@ -1,127 +1,125 @@
-import Hero from "@/components/home/Hero";
-import Link from "next/link";
+import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Download, LayoutGrid, PenLine } from "lucide-react";
+import Hero from "@/components/home/Hero";
+import { Flourish } from "@/components/layout/Brand";
+import Gallery from "@/components/studio/Gallery";
+import { CatalogProvider } from "@/components/studio/Catalog";
+import { occasions } from "@/lib/invitations";
+
+export const metadata: Metadata = {
+  title: "GetMyInvites | Animated Indian Wedding Video Invitation Maker",
+  description:
+    "Create and download animated Indian wedding video invitations online in 9:16 Reels / WhatsApp Status and 16:9 HD formats. Edit couple names, dates & photos live — no login required.",
+  alternates: {
+    canonical: "https://getmyinvites.com",
+  },
+};
+
+const homeFaqs = [
+  {
+    q: "How do I make an animated wedding video invitation online?",
+    a: "Choose any 9:16 vertical or 16:9 widescreen template on GetMyInvites, enter your couple names, date, time, and venue, preview live in your browser, and export a crisp HD MP4.",
+  },
+  {
+    q: "Do I need to install an app or sign up?",
+    a: "No app download or account registration is required. Everything works directly in your mobile or desktop browser.",
+  },
+  {
+    q: "Are the videos ready for WhatsApp Status and Instagram Reels?",
+    a: "Yes. Our 9:16 vertical invitations are optimized for WhatsApp Status and Instagram Reels, and 16:9 landscape templates work great for YouTube and large screens.",
+  },
+];
+
+const steps = [
+  { Icon: LayoutGrid, title: "Choose a design", body: "Browse by occasion and save the cards and videos you love." },
+  { Icon: PenLine, title: "Make it yours", body: "Add your names, dates and venue. See every change in the live preview." },
+  { Icon: Download, title: "Download and share", body: "Download your finished invitation and send it to your guests on WhatsApp or by email." },
+];
 
 export default function Home() {
+  const orgJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "GetMyInvites",
+    url: "https://getmyinvites.com",
+    logo: "https://getmyinvites.com/logos/LogoWithNameandTagline.png",
+  };
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "GetMyInvites",
+    url: "https://getmyinvites.com",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: "https://getmyinvites.com/templates?q={search_term_string}",
+      "query-input": "required name=search_term_string",
+    },
+  };
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: homeFaqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
   return (
-    <div className="w-full bg-[#FFF9F2]">
+    <CatalogProvider>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <Hero />
-
-      {/* Feature Highlights Section */}
-      <section className="w-full py-20 px-4 sm:px-6 lg:px-8 bg-[#FAF2E8]/60 relative border-t border-[#D4AF70]/20">
-        <div className="max-w-7xl mx-auto space-y-16">
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <span className="px-3.5 py-1.5 rounded-full bg-[#6D214F]/10 border border-[#6D214F]/20 text-[#6D214F] text-xs font-bold uppercase tracking-wider">
-              Easy & Fast
-            </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#29212A] font-serif">
-              Everything You Need to Create Your Perfect Invite
-            </h2>
-            <p className="text-base sm:text-lg text-[#29212A]/75 font-light">
-              No complicated design software or login required. Just open the editor, customize your wedding text, and download immediately.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-8 rounded-3xl bg-[#FFF9F2] border border-[#D4AF70]/30 shadow-sm hover:shadow-xl hover:shadow-[#6D214F]/10 hover:border-[#D4AF70] transition-all duration-300 flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-white border border-[#D4AF70]/40 flex items-center justify-center text-2xl shadow-sm text-[#6D214F]">
-                  🎨
-                </div>
-                <h3 className="text-xl font-bold text-[#29212A] font-serif">Canva-Style Drag & Drop Editor</h3>
-                <p className="text-[#29212A]/75 text-sm leading-relaxed">
-                  Click and drag any text on the poster. Choose from royal calligraphy fonts (Great Vibes, Playfair, Cinzel, Rozha One) and traditional Indian wedding colors like royal burgundy and champagne gold.
-                </p>
-              </div>
-              <div className="pt-6 border-t border-[#D4AF70]/20 mt-6">
-                <Link href="/editor" className="text-xs font-bold text-[#6D214F] hover:text-[#56183D] flex items-center gap-1">
-                  Try the Editor →
-                </Link>
-              </div>
-            </div>
-
-            <div className="p-8 rounded-3xl bg-[#FFF9F2] border border-[#D4AF70]/30 shadow-sm hover:shadow-xl hover:shadow-[#6D214F]/10 hover:border-[#D4AF70] transition-all duration-300 flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-white border border-[#D4AF70]/40 flex items-center justify-center text-2xl shadow-sm">
-                  ⚡
-                </div>
-                <h3 className="text-xl font-bold text-[#29212A] font-serif">Free Download (Watermarked)</h3>
-                <p className="text-[#29212A]/75 text-sm leading-relaxed">
-                  Want to draft and show family members before finalizing? Download unlimited instant previews with a subtle watermark for 100% free with no login needed.
-                </p>
-              </div>
-              <div className="pt-6 border-t border-[#D4AF70]/20 mt-6">
-                <span className="text-xs font-bold text-[#6D214F]">Instant PNG Export</span>
-              </div>
-            </div>
-
-            <div className="p-8 rounded-3xl bg-[#FFF9F2] border border-[#D4AF70]/30 shadow-sm hover:shadow-xl hover:shadow-[#6D214F]/10 hover:border-[#D4AF70] transition-all duration-300 flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-white border border-[#D4AF70]/40 flex items-center justify-center text-2xl shadow-sm text-[#D4AF70]">
-                  💎
-                </div>
-                <h3 className="text-xl font-bold text-[#29212A] font-serif">Pay & Download Ultra HD</h3>
-                <p className="text-[#29212A]/75 text-sm leading-relaxed">
-                  Ready to send to your guests? Pay just ₹49 via UPI/QR code or Card to unlock the watermark-free Ultra HD 300 DPI poster ready for WhatsApp & physical print.
-                </p>
-              </div>
-              <div className="pt-6 border-t border-[#D4AF70]/20 mt-6">
-                <span className="text-xs font-bold text-[#D4AF70]">Zero Watermark • Print Ready</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Visual Step-by-Step Guide */}
-      <section className="w-full py-20 px-4 sm:px-6 lg:px-8 bg-[#FFF9F2]">
-        <div className="max-w-6xl mx-auto space-y-12">
-          <div className="text-center space-y-3">
-            <h2 className="text-3xl font-bold text-[#29212A] font-serif">How to Make Your Wedding Invitation</h2>
-            <p className="text-[#29212A]/70 text-sm">3 simple steps to a stunning wedding poster</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div className="space-y-3 p-6 rounded-2xl bg-[#FAF2E8]/80 border border-[#D4AF70]/25">
-              <div className="w-10 h-10 rounded-full bg-[#6D214F] text-[#FFF9F2] font-bold text-sm flex items-center justify-center mx-auto border border-[#D4AF70]/30 shadow-sm">1</div>
-              <h4 className="font-bold text-[#29212A]">Open the Poster Editor</h4>
-              <p className="text-xs text-[#29212A]/70">Click &quot;Design Poster&quot; to load our hand-illustrated Indian chibi wedding poster in your browser.</p>
-            </div>
-
-            <div className="space-y-3 p-6 rounded-2xl bg-[#FAF2E8]/80 border border-[#D4AF70]/25">
-              <div className="w-10 h-10 rounded-full bg-[#8E2D67] text-[#FFF9F2] font-bold text-sm flex items-center justify-center mx-auto border border-[#D4AF70]/30 shadow-sm">2</div>
-              <h4 className="font-bold text-[#29212A]">Customize Text & Fonts</h4>
-              <p className="text-xs text-[#29212A]/70">Type couple names, date, venue, and drag text blocks anywhere you want on the invitation.</p>
-            </div>
-
-            <div className="space-y-3 p-6 rounded-2xl bg-[#FAF2E8]/80 border border-[#D4AF70]/25">
-              <div className="w-10 h-10 rounded-full bg-[#D4AF70] text-[#29212A] font-bold text-sm flex items-center justify-center mx-auto border border-[#D4AF70]/50 shadow-sm">3</div>
-              <h4 className="font-bold text-[#29212A]">Download & Share</h4>
-              <p className="text-xs text-[#29212A]/70">Download for free with a watermark, or unlock clean Ultra HD (₹49) and share directly via WhatsApp!</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Big Action CTA Banner */}
-      <section className="w-full py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-tr from-[#29212A] via-[#401931] to-[#29212A] relative overflow-hidden text-[#FFF9F2] text-center border-t border-[#D4AF70]/25">
-        <div className="max-w-3xl mx-auto space-y-6 relative z-10">
-          <h2 className="text-3xl sm:text-5xl font-bold font-serif tracking-tight text-[#D4AF70]">
-            Start Designing Your Invitation Today
-          </h2>
-          <p className="text-base sm:text-lg text-[#FFF9F2]/80 font-light">
-            No registration needed. Open the Canva-style editor right now and preview your personalized wedding poster in under 60 seconds.
-          </p>
-          <div className="pt-4">
-            <Link
-              href="/editor"
-              className="inline-flex px-8 py-4 rounded-full bg-gradient-to-r from-[#6D214F] via-[#D4AF70] to-[#6D214F] text-[#FFF9F2] font-bold text-base shadow-2xl hover:brightness-110 active:scale-95 transition-all border border-[#D4AF70]/40"
-            >
-              Open Poster Editor Now →
+      <section className="wrap occasions">
+        <h2 className="section-title"><Flourish/>Explore by Occasion<Flourish/></h2>
+        <div className="occasion-grid">
+          {occasions.map(({id, name}) => (
+            <Link key={id} href={"/templates?occasion=" + id}>
+              <div><Image width={585} height={437} alt="" src={"/studio/" + id + ".webp"} unoptimized/></div>
+              {name}
             </Link>
-          </div>
+          ))}
         </div>
       </section>
-    </div>
+      <section className="wrap featured">
+        <div className="section-top">
+          <h2>Featured Invitations</h2>
+          <Link className="text-link" href="/templates">View all <ArrowRight size={18}/></Link>
+        </div>
+        <Gallery featured />
+      </section>
+      <section id="how-it-works" className="steps">
+        <div className="wrap">
+          <h2 className="section-title"><Flourish/>How it works<Flourish/></h2>
+          <ol>{steps.map(({ Icon, title, body }) => (
+            <li key={title}><Icon size={29} /><h3>{title}</h3><p>{body}</p></li>
+          ))}</ol>
+          <Link href="/editor" className="button">Create your invitation <ArrowRight size={18}/></Link>
+        </div>
+      </section>
+      <section className="wrap" style={{ paddingTop: "3rem", paddingBottom: "4rem" }}>
+        <h2 className="section-title"><Flourish/>Frequently Asked Questions<Flourish/></h2>
+        <div style={{ maxWidth: "48rem", margin: "1.5rem auto 0", display: "grid", gap: "0.75rem" }}>
+          {homeFaqs.map((item) => (
+            <details key={item.q} style={{ background: "#fff", border: "1px solid rgba(212,175,112,0.35)", borderRadius: "1rem", padding: "1rem 1.25rem" }}>
+              <summary style={{ fontWeight: 600, cursor: "pointer" }}>{item.q}</summary>
+              <p style={{ marginTop: "0.5rem", fontSize: "0.9rem", opacity: 0.8, lineHeight: 1.5 }}>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </CatalogProvider>
   );
 }

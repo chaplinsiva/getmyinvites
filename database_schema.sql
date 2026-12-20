@@ -62,15 +62,31 @@ create table if not exists public.templates (
   description text,
   r2_path text not null, -- Path/Prefix inside Cloudflare R2 (e.g. templates/wedding-classic)
   thumbnail_url text, -- URL to the preview image from R2
+  preview_url text, -- URL to the showcase preview.mp4 video from R2
+  source_url text, -- URL to the Frameflow manifest.json from R2
+  engine text not null default 'frameflow-html-v1', -- 'frameflow-html-v1', 'frameflow-v1', 'poster'
+  aspect_ratio text not null default '9:16', -- e.g. '9:16', '16:9', '1:1'
+  duration text, -- e.g. '0:15'
   price decimal default 0.0,
+  is_active boolean not null default true,
   category_id uuid references public.template_categories(id) on delete set null,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
 create index if not exists templates_category_id_idx on public.templates (category_id);
+create index if not exists templates_is_active_idx on public.templates (is_active);
+create index if not exists templates_engine_idx on public.templates (engine);
 
--- Older databases: templates row may exist without category_id
+-- Older databases: templates row may exist without Frameflow columns or category_id
 alter table public.templates
+  add column if not exists preview_url text,
+  add column if not exists source_url text,
+  add column if not exists engine text not null default 'frameflow-html-v1',
+  add column if not exists aspect_ratio text not null default '9:16',
+  add column if not exists duration text,
+  add column if not exists is_active boolean not null default true,
+  add column if not exists updated_at timestamp with time zone not null default timezone('utc'::text, now()),
   add column if not exists category_id uuid references public.template_categories(id) on delete set null;
 
 alter table public.templates enable row level security;
@@ -153,10 +169,13 @@ create table if not exists public.payments (
   status text not null default 'created', -- 'created', 'captured', 'failed'
   item_type text not null, -- 'poster', 'video'
   item_title text,
+  template_slug text, -- Frameflow template slug unlocked by this payment
   metadata jsonb default '{}'::jsonb,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null,
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
+
+create index if not exists payments_template_slug_idx on public.payments (template_slug);
 
 alter table public.payments enable row level security;
 

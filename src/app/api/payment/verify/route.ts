@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { createClient } from "@/utils/supabase/server";
+import { signRenderUnlockToken } from "@/lib/frameflow";
 
 export async function POST(request: Request) {
   try {
@@ -9,6 +10,7 @@ export async function POST(request: Request) {
       razorpay_payment_id,
       razorpay_signature,
       itemType,
+      templateSlug,
     } = await request.json();
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
@@ -58,12 +60,19 @@ export async function POST(request: Request) {
       console.warn("Could not update payment status in Supabase:", dbErr);
     }
 
+    const renderToken = signRenderUnlockToken({
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      slug: templateSlug,
+    });
+
     return NextResponse.json({
       success: true,
       message: "Payment successfully verified",
       paymentId: razorpay_payment_id,
       orderId: razorpay_order_id,
       itemType,
+      renderToken,
     });
   } catch (error: any) {
     console.error("Error verifying payment:", error);

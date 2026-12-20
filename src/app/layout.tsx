@@ -1,70 +1,37 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource/allura";
+import "@fontsource/great-vibes";
+import "@fontsource/rozha-one";
+import "@fontsource/alex-brush";
+import "@fontsource-variable/cinzel";
+import "@fontsource-variable/montserrat";
+import "@fontsource-variable/playfair-display";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Analytics } from "@vercel/analytics/next";
 
+const title = "GetMyInvites | Wedding Invitation Maker";
+const description = "Create personal Indian wedding invitations, save the dates and animated videos. Choose a design, edit your details and preview for free.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://getmyinvites.com"),
-  title: "GetMyInvites | Online Indian Wedding Invitation Poster Maker",
-  description: "Create, customize and download stunning traditional and modern wedding invitation posters with our Canva-like editor. Instant free & HD downloads.",
-  icons: {
-    icon: [
-      { url: "/icon.png", type: "image/png" },
-      { url: "/favicon.ico" },
-      { url: "/logos/LogoOnly.png", type: "image/png" },
-    ],
-    apple: [
-      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
-    ],
-    shortcut: ["/favicon.ico"],
-  },
+  title, description,
   openGraph: {
-    title: "GetMyInvites | Every Occasion. Beautifully Invited.",
-    description: "Create, customize and download stunning traditional and modern wedding invitation posters with our Canva-like editor.",
-    url: "https://getmyinvites.com",
-    siteName: "GetMyInvites",
-    images: [
-      {
-        url: "/logos/LogoWithNameandTagline.png",
-        width: 1774,
-        height: 887,
-        alt: "GetMyInvites - Every Occasion. Beautifully Invited.",
-      },
-    ],
-    type: "website",
+    title, description, siteName: "GetMyInvites", type: "website",
+    images: [{ url: "/studio/lake-palace.webp", width: 1536, height: 1024, alt: "A lakeside Indian wedding" }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "GetMyInvites | Every Occasion. Beautifully Invited.",
-    description: "Create, customize and download stunning traditional and modern wedding invitation posters with our Canva-like editor.",
-    images: ["/logos/LogoWithNameandTagline.png"],
-  },
+  twitter: { card: "summary_large_image", title, description, images: ["/studio/lake-palace.webp"] },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className="h-full antialiased font-sans"
-    >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;600;700;800;900&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Rozha+One&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-[#FFF9F2] text-[#29212A] selection:bg-[#6D214F] selection:text-[#FFF9F2]">
+    <html lang="en" data-scroll-behavior="smooth" className="antialiased">
+      <body>
         <Header />
-        <main className="flex-1 w-full relative">
-          {children}
-        </main>
+        <main>{children}</main>
         <Footer />
         <Analytics />
       </body>
