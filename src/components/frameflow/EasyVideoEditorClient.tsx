@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Clapperboard, Download, ImagePlus, LayoutGrid, LoaderCircle, Maximize, Minimize, Palette, Pause, PenLine, Play, RotateCcw, X } from "lucide-react";
+import { Clapperboard, Download, ImagePlus, LayoutGrid, LoaderCircle, Maximize, Minimize, Palette, Pause, PenLine, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import StudioBar from "@/components/studio/StudioBar";
 import {
   FrameflowSandbox,
@@ -12,6 +12,7 @@ import { EasyEditorInspector, type ControlPatch } from "@/components/frameflow/E
 import type { FrameflowManifest, FrameflowSchema, FrameflowControlSchema } from "@/lib/frameflow";
 import { initiateRazorpayPayment } from "@/utils/razorpayClient";
 import { createClient } from "@/utils/supabase/client";
+import { muxAudioIntoVideo } from "@/lib/muxAudioClient";
 
 const ADMIN_USER_ID = "9bb9ad84-710f-419e-a84c-f3b8ef78931b";
 
@@ -35,10 +36,12 @@ function formatTime(sec: number): string {
 
 export default function EasyVideoEditorClient({ slug }: { slug: string }) {
   const sandboxRef = useRef<FrameflowSandboxHandle | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const [active, setActive] = useState("Details");
   const [expanded, setExpanded] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
   const [ready, setReady] = useState(false);
   const [edits, setEdits] = useState<Record<string, FrameflowControlSchema["value"]>>({});
   const panel = useRef<HTMLElement>(null);
@@ -130,9 +133,18 @@ export default function EasyVideoEditorClient({ slug }: { slug: string }) {
 
   const handleTime = useCallback((t: number, d: number) => {
     setCurrentTime(t);
-    if (d > 0 && t >= d - .04) setPlaying(false);
+    if (d > 0 && t >= d - .04) {
+      setPlaying(false);
+      audioRef.current?.pause();
+    }
     if (d > 0) setDuration(d);
-  }, []);
+    const audio = audioRef.current;
+    if (audio && playing && !audio.paused && Number.isFinite(t)) {
+      if (Math.abs(audio.currentTime - t) > 0.45) {
+        audio.currentTime = Math.max(0, Math.min(t, audio.duration || t));
+      }
+    }
+  }, [playing]);
 
   const runClientSideHdExport = async (token: string) => {
     if (!sandboxRef.current) return;
@@ -146,8 +158,27 @@ export default function EasyVideoEditorClient({ slug }: { slug: string }) {
           setExportProgress(pct);
         }
       );
-      triggerDownload(blob, `${slug}-hd.${ext}`);
-      setStatusMessage("HD video exported and downloaded!");
+
+      const audioUrl = manifest?.audio?.url
+        ? `/api/frameflow/${encodeURIComponent(slug)}/audio`
+        : null;
+
+      if (audioUrl) {
+        try {
+          const muxed = await muxAudioIntoVideo(blob, ext, audioUrl, (msg) => {
+            setStatusMessage(msg);
+          });
+          triggerDownload(muxed.blob, `${slug}-hd.${muxed.ext}`);
+          setStatusMessage("HD video with sound exported and downloaded!");
+        } catch (muxErr) {
+          console.warn("Audio mux failed, downloading video-only fallback:", muxErr);
+          triggerDownload(blob, `${slug}-hd.${ext}`);
+          setStatusMessage("HD video downloaded (audio could not be merged in this browser).");
+        }
+      } else {
+        triggerDownload(blob, `${slug}-hd.${ext}`);
+        setStatusMessage("HD video exported and downloaded!");
+      }
     } catch (err: unknown) {
       setStatusMessage(
         err instanceof Error ? err.message : "HD export failed."
@@ -238,6 +269,10 @@ export default function EasyVideoEditorClient({ slug }: { slug: string }) {
     setCurrentTime(t);
     sandboxRef.current?.seekTime(t);
     setPlaying(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = Math.max(0, Math.min(t, audioRef.current.duration || t));
+    }
   }
 
   useEffect(() => {
@@ -257,8 +292,20 @@ export default function EasyVideoEditorClient({ slug }: { slug: string }) {
     </div>;
   }
 
+  const hasAudio = Boolean(manifest?.audio?.url);
+  const audioSrc = hasAudio ? `/api/frameflow/${encodeURIComponent(slug)}/audio` : null;
+
   return (
     <div className={"studio video-studio" + (expanded ? " expanded" : "")}>
+      {audioSrc && (
+        <audio
+          ref={audioRef}
+          src={audioSrc}
+          preload="auto"
+          muted={muted}
+          playsInline
+        />
+      )}
       <StudioBar name={manifest?.name || slug.replaceAll("-", " ")}>
         {isAdmin && <button disabled={busy || !ready} className="text-link" onClick={handleAdminDownloadTest}>Admin test</button>}
         <button className="button" disabled={busy || !ready} onClick={handlePaidHdExport}>
@@ -312,11 +359,33 @@ export default function EasyVideoEditorClient({ slug }: { slug: string }) {
           <div className="player">
             <button className="icon-button" aria-label={playing ? "Pause" : "Play"} disabled={busy || !ready}
               onClick={() => {
+                const startT = currentTime >= duration - .04 ? 0 : currentTime;
                 if (currentTime >= duration - .04) seek(0);
+                const nextPlaying = !playing;
                 sandboxRef.current?.togglePlay();
-                setPlaying(!playing);
+                setPlaying(nextPlaying);
+                const audio = audioRef.current;
+                if (audio) {
+                  if (nextPlaying) {
+                    audio.currentTime = Math.max(0, Math.min(startT, audio.duration || startT));
+                    audio.muted = muted;
+                    audio.play().catch(() => {});
+                  } else {
+                    audio.pause();
+                  }
+                }
               }}>{playing ? <Pause size={16} fill="currentColor"/> : <Play size={16} fill="currentColor"/>}</button>
             <button className="icon-button" aria-label="Restart video" disabled={busy || !ready} onClick={() => seek(0)}><RotateCcw size={16}/></button>
+            {hasAudio && (
+              <button className="icon-button" aria-label={muted ? "Unmute sound" : "Mute sound"}
+                onClick={() => {
+                  const next = !muted;
+                  setMuted(next);
+                  if (audioRef.current) audioRef.current.muted = next;
+                }}>
+                {muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}
+              </button>
+            )}
             <input type="range" aria-label="Video timeline" min={0} max={Math.max(.1,duration)} step={.05} value={Math.min(duration,currentTime)}
               disabled={busy || !ready} onChange={e => seek(Number(e.target.value))}/>
             <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
